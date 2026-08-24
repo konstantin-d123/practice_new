@@ -8,17 +8,19 @@ import retrofit2.http.*
 
 interface ApiService {
 
-    //https://192.168.1/api/auth/login
     @POST("auth/login")
-    fun login(@Body b: Map<String, String>): AuthResponse
+    suspend fun login(
+        @Body credentials: Map<String, String>
+    ): AuthResponse
 
     @POST("auth/register")
-    fun register(@Body b: RegisterRequest): Unit
+    suspend fun register(
+        @Body request: RegisterRequest
+    ): Unit
 
     @GET("users")
-    fun getUsers(): List<UserDto>
+    suspend fun getUsers(): List<UserDto>
 
     @GET("groups")
-    fun getGroups(): List<GroupDto>
-
+    suspend fun getGroups(): List<GroupDto>
 }

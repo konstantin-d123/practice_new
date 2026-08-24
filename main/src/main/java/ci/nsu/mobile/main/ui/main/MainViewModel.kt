@@ -11,27 +11,35 @@ import kotlinx.coroutines.launch
 
 data class MainUiState(
     val users: List<UserDto> = emptyList(),
-    val errorMessage: String? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
 )
 
-class MainViewModel( val authRepository: AuthRepository): ViewModel() {
+class MainViewModel(
+    private val authRepository: AuthRepository
+) : ViewModel() {
+
     private val _uiState = MutableStateFlow(MainUiState())
-    val uiState : StateFlow<MainUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
+    fun loadUsers() {
+        _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
-    fun loadUsers(){
-        _uiState.value = _uiState.value.copy(isLoading = true)
-        val result = authRepository.getUsers()
-        _uiState.value = _uiState.value.copy(isLoading = false)
-        result.onSuccess { users ->
-            _uiState.value = _uiState.value.copy(users = users)
-        }.onFailure { error ->
-            _uiState.value = _uiState.value.copy(errorMessage = error.message)
+        viewModelScope.launch {
+            val result = authRepository.getUsers()
+            _uiState.value = _uiState.value.copy(isLoading = false)
+
+            result.onSuccess { users ->
+                _uiState.value = _uiState.value.copy(users = users)
+            }.onFailure { error ->
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = error.message ?: "Ошибка загрузки пользователей"
+                )
+            }
         }
     }
 
-    fun logout(authRepository: AuthRepository){
+    fun logout(authRepository: AuthRepository) {
         authRepository.logout()
     }
 }
