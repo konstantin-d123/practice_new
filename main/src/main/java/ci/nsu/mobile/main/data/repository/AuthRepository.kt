@@ -6,12 +6,17 @@ import ci.nsu.mobile.main.data.model.RegisterRequest
 import ci.nsu.mobile.main.data.model.UserDto
 import ci.nsu.mobile.main.data.network.RetrofitClient
 import ci.nsu.mobile.main.data.storage.TokenManager
+import ci.nsu.mobile.main.data.storage.UserPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.IOException
 
 class AuthRepository(
     private val retrofitClient: RetrofitClient,
-    private val tokenManager: TokenManager
+    private val tokenManager: TokenManager,
+    private  val userPreferences: UserPreferences
 ) {
+
+    //private val _authState = MutableStateFlow<AuthState>
 
     suspend fun login(login: String, password: String): Result<AuthResponse> {
         return try {
@@ -20,6 +25,9 @@ class AuthRepository(
             )
             tokenManager.token = response.token
             tokenManager.userLogin = login
+            userPreferences.userEmail = response.user.email
+            userPreferences.userId = response.user.userId
+            userPreferences.userName = response.user.name
             Result.success(response)
         } catch (e: IOException) {
             Result.failure(Exception("Network error: ${e.message}"))
@@ -63,7 +71,16 @@ class AuthRepository(
 
     fun logout() {
         tokenManager.clear()
+        userPreferences.clear()
     }
+
+    fun chackAuth(): Boolean{
+        if(tokenManager.isLoggedIn() && userPreferences.isLoggedIn()){
+            return  true
+        }
+        return false
+    }
+
 
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
 }

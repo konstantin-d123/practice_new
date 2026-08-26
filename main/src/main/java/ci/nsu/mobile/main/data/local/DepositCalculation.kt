@@ -9,6 +9,7 @@ data class DepositCalculation(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val initialAmount: Double,
+    val userId: Long,
     val periodMonths: Int,
     val interestRate: Double,
     val monthlyTopUp: Double? = null,
