@@ -6,6 +6,7 @@ import ci.nsu.mobile.main.data.local.DepositCalculation
 import ci.nsu.mobile.main.data.repository.DepositRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ResultViewModel(
@@ -18,11 +19,15 @@ class ResultViewModel(
     private val _isSaved = MutableStateFlow(false)
     val isSaved: StateFlow<Boolean> = _isSaved
 
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
     fun setCalculation(
         initialAmount: Double,
         periodMonths: Int,
         interestRate: Double,
-        monthlyTopUp: Double?
+        monthlyTopUp: Double?,
+        userId: Long
     ) {
         val monthlyRate = interestRate / 100 / 12
         var currentAmount = initialAmount
@@ -36,6 +41,7 @@ class ResultViewModel(
         }
 
         _calculation.value = DepositCalculation(
+            userId = userId,
             initialAmount = initialAmount,
             periodMonths = periodMonths,
             interestRate = interestRate,

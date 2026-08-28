@@ -6,6 +6,7 @@ import ci.nsu.mobile.main.data.local.DepositCalculation
 import ci.nsu.mobile.main.data.repository.DepositRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class HistoryViewModel(
@@ -15,8 +16,8 @@ class HistoryViewModel(
     private val _calculations = MutableStateFlow<List<DepositCalculation>>(emptyList())
     val calculations: StateFlow<List<DepositCalculation>> = _calculations
 
-    private val _selectedCalculation = MutableStateFlow<DepositCalculation?>(null)
-    val selectedCalculation: StateFlow<DepositCalculation?> = _selectedCalculation
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
 
     init {
         loadCalculations()
@@ -30,9 +31,11 @@ class HistoryViewModel(
         }
     }
 
-    fun selectCalculation(id: Long) {
+    fun deleteCalculation(id: Long){
         viewModelScope.launch {
-            _selectedCalculation.value = repository.getCalculationById(id)
+            repository.deleteCalculation(id)
+            loadCalculations()
         }
     }
+
 }
